@@ -3,7 +3,7 @@
    - "Final review worksheets": every question from the Fall Final Review (U1–U2) and the U3/U4 Final Review.
    - "Units 1–2" / "Units 3–4": up to PER questions from every section, final-review ones first, then the unit
      reviews and Around the World, then the notes and HW, spread out so one section's picks aren't all alike.
-   Load it after unit1–unit4. It moves itself to the front of the unit list. */
+   Load it after unit1–unit5. It moves itself to just after Unit 4. */
 (() => {
 const b = Study.problems.math3;
 if (!b) return;
@@ -32,8 +32,9 @@ Study.addUnit("math3", {
   }
 });
 
-// put Final Prep first in the unit picker
-const fu = b.units.pop(); b.units.unshift(fu);
+// put Final Prep right after Unit 4, since it covers Units 1–4 (Unit 5 comes after the final)
+const fu = b.units.pop(), at = b.units.findIndex(u => u.id === "u4") + 1;
+b.units.splice(at || b.units.length, 0, fu);
 
 const pick = (list, n) => {           // n items spread evenly through the list
   if (list.length <= n) return list.slice();
