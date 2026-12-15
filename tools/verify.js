@@ -102,6 +102,16 @@ function verifyItem(q){
       try { const d = MC.check(f, '(' + f.a + ')*2 + C'); if (d.ok) fail(q, 'twice the antiderivative should not pass'); } catch(e){}
     }
     const r = MC.check(f, a); if (!r.ok) fail(q, `answer "${a}" fails checker for field ${f.l}: ${r.why || ''}`);
+    // f.orig: the key must equal the original expression (factoring, rewriting); with f.factor the original itself must not pass
+    if (f.orig){
+      const s = MC.sameExpr(String(f.a), f.orig, f.v || ['x'], f.r); if (!s.ok) fail(q, `key ${f.a} != original ${f.orig}`);
+      if (f.factor && MC.check(f, f.orig).ok) fail(q, 'typing the unfactored original should not pass');
+    }
+    // f.zero: every listed solution must make this expression zero (it is lhs − rhs of the equation)
+    if (f.zero && f.t === 'set') f.a.forEach(v => {
+      const x = MC.numVal(String(v)), z = MC.evaluate(MC.parse(f.zero), {x});
+      if (!(Math.abs(z) < 1e-6 * Math.max(1, Math.abs(x) ** 4))) fail(q, `x = ${v} does not solve ${f.zero} = 0 (got ${z})`);
+    });
   });
 }
 

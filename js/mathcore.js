@@ -377,6 +377,14 @@ const MC = (() => {
             if (sumsMultiplied(u)) return {ok:false, why:"it's equivalent, but it's not multiplied out yet", equiv:true};
             if (addTerms(strip0(u)).length > addTerms(strip0(parse(field.a))).length) return {ok:false, why:"it's equivalent, but like terms can still be combined", equiv:true};
           }
+          if (field.factor){
+            // "factor completely": the answer has to be a product with at least field.factor non-constant factors
+            const vs = field.v || ["x"], probe = [1.37, 2.71];
+            const isConst = n => { try { const e = probe.map(t => evaluate(n, Object.fromEntries(vs.map(v => [v, t])))); return Math.abs(e[0] - e[1]) < 1e-9; } catch(e){ return false; } };
+            const factors = n => { while (n.k === "neg" || n.k === "par") n = n.a; return n.k === "mul" ? factors(n.a).concat(factors(n.b)) : [n]; };
+            const fs = factors(parse(s)).filter(f => !isConst(f));
+            if (fs.length < field.factor) return {ok:false, why:"it's equal, but it isn't factored completely yet", equiv:true};
+          }
           if (field.single && addTerms(strip0(parse(s))).length >= 2) return {ok:false, why:"it's equivalent, but it's not combined yet. Write it as a single fraction", equiv:true};
           if (field.simp){
             const u = parse(s), issue = structureIssue(u);
