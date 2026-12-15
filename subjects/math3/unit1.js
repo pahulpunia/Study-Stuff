@@ -1,5 +1,6 @@
 /* Honors Math 3 · Unit 1: Parent Functions, Piecewise Functions & Absolute Value
-   Sources: 1.2–1.5 Notes and the Unit 1 Review. Problems are the class examples plus new ones in the same
+   Sources: 1.1–1.5 Notes, the Unit 1 Review and the Fall Final Review (Units 1–2). The final review key gives
+   [2, 18] for ½(x − 4)² on −2 < x ≤ 2, but x = −2 is excluded, so the range is [2, 18). Problems are the class examples plus new ones in the same
    style. Solution keys are checked by tools/verify.js (f.zero: each answer solves the equation; f.orig: the
    key equals the original expression). */
 (() => {
@@ -8,6 +9,7 @@ Study.addUnit("math3", {
   name: "Unit 1: Functions & Piecewise",
   short: "Unit 1",
   sections: [
+    {id:"1.1", name:"1.1 Domain, Range, One-to-One & Onto"},
     {id:"1.2", name:"1.2 Parent Functions & Systems of Inequalities"},
     {id:"1.3", name:"1.3 Piecewise Functions & Transformations"},
     {id:"1.4", name:"1.4 Analyzing Functions"},
@@ -15,6 +17,15 @@ Study.addUnit("math3", {
   ],
 
   notes: {
+    "1.1": [
+      {sum:["Domain: every input (x) the function is defined for.", "Range: the outputs (y) that actually come out.", "Codomain: the outputs that could come out. On a graph it's always ℝ.", "Function: every x has exactly one y (passes the vertical line test)."]},
+      {table:{head:["", "Mapping", "Graph"], rows:[["One-to-one (1-1)", "every x has one y AND every y has one x", "passes the vertical AND horizontal line tests"], ["Onto", "range = codomain (every B gets an arrow)", "range = ℝ"]]}},
+      {table:{head:["Inequality notation", "Interval notation"], rows:[["<, > (open)", "( ) parentheses"], ["≤, ≥ (closed)", "[ ] brackets"], ["commas join pieces", "∪ joins pieces"]]}},
+      {ex:{q:"A = {−1, 0, 2}, B = {4, 6, 8, 1}, with −1 → 8, 0 → 4, 2 → 1. Describe it.", a:["Domain {−1, 0, 2}, range {4, 8, 1}, codomain {4, 6, 8, 1}.", "Function, and 1-1 (no output is used twice).", "Not onto: 6 never comes out, so range ≠ codomain."]}},
+      {ex:{q:"y = x² − 6 (a parabola with vertex (0, −6)).", a:["Domain ℝ = (−∞, ∞). Range y ≥ −6 = [−6, ∞).", "Function, but fails the horizontal line test: not 1-1.", "Range isn't ℝ: not onto."]}},
+      {warn:"∞ always gets a parenthesis: [−6, ∞), never [−6, ∞]."},
+      {check:[{q:"Is y = x³ − 4x one-to-one? Onto?", a:"Not 1-1 (it turns, so a horizontal line hits it 3 times). Onto: its range is ℝ."}]}
+    ],
     "1.2": [
       {sum:["Every parent function has a locator point (h, k) and a stretch.", "Graph a system of inequalities: draw each boundary, decide dashed or solid, shade, then the overlap is the solution.", "< or > → dashed (the line isn't included). ≤ or ≥ → solid (it is).", "Less than → shade below. Greater than → shade above."]},
       {table:{head:["Function", "Form", "Locator point", "Stretch"], rows:[
@@ -70,6 +81,7 @@ Study.addUnit("math3", {
     const PT = (sec, src, text, pt, steps, l) => k.ask([sec], src, text, [{l:l || "Point", t:"pts", a:[pt], ph:"(x, y)"}], steps);
     const CH = (sec, src, text, opts, steps) => k.choice([sec], src, text, opts, opts[0], steps, {shuffle:true});
     const N2 = "1.2 Notes", N3 = "1.3 Notes", N4 = "1.4 Notes", N5 = "1.5 Notes", R = "Unit 1 Review";
+    const N1 = "1.1 Notes", FR = "Fall Final Review";
 
     /* ===== 1.2 ===== */
     PT("1.2", N2, "What is the locator point of y = −½(x − 2) + 1?", ["2", "1"], ["y = m(x − h) + k: h = 2, k = 1."]);
@@ -152,6 +164,38 @@ Study.addUnit("math3", {
     CH("1.5", R, "Which piecewise function equals y = −2|x − 2| + 5?", ["−2(x − 2) + 5 if x ≥ 2; 2(x − 2) + 5 if x < 2", "2(x − 2) + 5 if x ≥ 2; −2(x − 2) + 5 if x < 2", "−2(x − 2) + 5 if x ≥ −2; 2(x − 2) + 5 if x < −2", "−2(x − 2) − 5 if x ≥ 2; 2(x − 2) − 5 if x < 2"], ["Split at x = 2; the left side's inside is negative, flipping −2 to +2."]);
     NUM("1.5", R, "y = |x − 5| / (2(x − 5)). What is y when x = 9?", "1/2", ["x > 5, so |x − 5| = x − 5.", "(x − 5)/(2(x − 5)) = 1/2."]);
     NUM("1.5", R, "y = |x − 5| / (2(x − 5)). What is y when x = 1?", "-1/2", ["x < 5, so |x − 5| = −(x − 5).", "That gives −1/2."]);
+
+    /* ===== 1.1 ===== */
+    const MAP1 = "A = {−1, 0, 2} maps to B = {4, 6, 8, 1} by −1 → 8, 0 → 4, 2 → 1.";
+    CH("1.1", N1, MAP1 + " What is the range?", ["{4, 8, 1}", "{4, 6, 8, 1}", "{−1, 0, 2}", "{6}"], ["The outputs that actually come out."]);
+    CH("1.1", N1, MAP1 + " Is it one-to-one and/or onto?", ["1-1 but not onto", "Onto but not 1-1", "Both", "Neither"], ["No output is used twice: 1-1.", "6 never comes out, so range ≠ codomain: not onto."]);
+    CH("1.1", N1, "A = {3, 4, 5, 7} maps to B = {5, 8, 9} by 3 → 5, 4 → 8, 5 → 5, 7 → 9. Is it one-to-one and/or onto?", ["Onto but not 1-1", "1-1 but not onto", "Both", "Neither"], ["5 in B comes from two x's: not 1-1.", "Every element of B is used: onto."]);
+    CH("1.1", N1, "A = {2, 4, 6, 8} maps to B = {2, 4, 6, 8} by 2 → 2, 4 → 4, 6 → 6, 8 → 8. Is it one-to-one and/or onto?", ["Both", "1-1 only", "Onto only", "Neither"], ["Each x has its own y, and every y is used."]);
+    CH("1.1", N1, "A = {−3, 0, 2} maps to B = {5, 7, 8, 0} by −3 → 5, −3 → 8, 0 → 7, 2 → 0. Is it a function?", ["No, because −3 has two outputs", "Yes, and it's 1-1", "Yes, but not 1-1", "No, because 5 has two inputs"], ["A function gives each x exactly one y."]);
+    CH("1.1", N1, "A = {1, 3, 6, 9} maps to B = {2, 4, 8} by 1 → 2, 3 → 4, 6 → 2, 9 → 4. Is it one-to-one and/or onto?", ["Neither", "1-1 only", "Onto only", "Both"], ["2 and 4 each have two x's: not 1-1.", "8 is never used: not onto."]);
+    CH("1.1", N1, "What is the difference between range and codomain?", ["Range is what actually comes out; codomain is what could come out", "Range is the inputs; codomain is the outputs", "They're always equal", "Codomain is what actually comes out; range is what could"], ["When they're equal, the function is onto."]);
+    CH("1.1", N1, "On a graph, how do you test whether a function is one-to-one?", ["It passes both the vertical and horizontal line tests", "It passes only the vertical line test", "Its range is ℝ", "It goes through the origin"], ["Vertical: it's a function. Horizontal: no y repeats."]);
+    CH("1.1", N1, "With codomain ℝ, which function is onto?", ["y = x³ − 4x", "y = x² − 6", "y = 2ˣ", "y = |x| + 1"], ["Onto means the range is all of ℝ.", "Only the cubic covers every y-value."]);
+    CH("1.1", N1, "Which function is one-to-one?", ["y = 2ˣ − 5", "y = x² − 6", "y = |x − 1|", "y = x³ − 4x"], ["Exponentials always increase, so no y repeats."]);
+    CH("1.1", N1, "A graph exists for x < −2 and −2 < x < 5. Write the domain in interval notation.", ["(−∞, −2) ∪ (−2, 5)", "(−∞, 5)", "[−∞, −2) ∪ (−2, 5]", "(−2, 5)"], ["Open at −2 and 5, and ∞ always gets a parenthesis."]);
+    CH("1.1", N1, "A graph exists for −5 < x ≤ 1 and 2 < x ≤ 6. Write the domain in interval notation.", ["(−5, 1] ∪ (2, 6]", "[−5, 1) ∪ [2, 6)", "(−5, 6]", "(−5, 1) ∪ (2, 6)"], ["< → parenthesis, ≤ → bracket."]);
+    CH("1.1", N1, "What is the range of y = 2ˣ − 5, written in interval notation?", ["(−5, ∞)", "[−5, ∞)", "(−∞, ∞)", "(0, ∞)"], ["2ˣ is always positive, so y > −5 and never reaches it."]);
+
+    /* ===== Fall Final Review ===== */
+    CH("1.2", FR, "What is the range of y = −2(x − 3)² + 2?", ["(−∞, 2]", "[2, ∞)", "(−∞, 3]", "ℝ"], ["Vertex (3, 2), opening down."]);
+    CH("1.2", FR, "What is the range of y = 3(x + 3)² − 1?", ["[−1, ∞)", "(−∞, −1]", "[−3, ∞)", "ℝ"], ["Vertex (−3, −1), opening up."]);
+    CH("1.2", FR, "What is the range of y = −¾|x + 4| + 3?", ["(−∞, 3]", "[3, ∞)", "(−∞, −4]", "ℝ"], ["Vertex (−4, 3), opening down."]);
+    CH("1.2", FR, "What is the range of y = ½|x − 3| + 1?", ["[1, ∞)", "(−∞, 1]", "[3, ∞)", "(1, ∞)"], ["Vertex (3, 1), opening up."]);
+    CH("1.2", FR, "What is the range of y = 2^(x − 1)?", ["(0, ∞)", "[0, ∞)", "(1, ∞)", "ℝ"], ["A horizontal shift doesn't move the asymptote y = 0."]);
+    CH("1.2", FR, "What is the range of f(x) = ⅓|x + 2| for −3 < x ≤ 6?", ["[0, 8/3]", "(1/3, 8/3]", "[0, 8/3)", "[0, ∞)"], ["The vertex (−2, 0) is inside the interval, so 0 is reached.", "f(−3) = 1/3 (open, but lower values are reached). f(6) = 8/3 (closed)."]);
+    CH("1.2", FR, "What is the range of f(x) = ½(x − 4)² for −2 < x ≤ 2?", ["[2, 18)", "[2, 18]", "(2, 18]", "[0, 18)"], ["The vertex x = 4 is outside the interval, so f decreases the whole way.", "f(2) = 2 (included). f(−2) = 18, but x = −2 is excluded, so 18 isn't reached."]);
+    CH("1.5", FR, "Rewrite f(x) = (4x + 8)/|x + 2| as a piecewise function.", ["−4 if x < −2, 4 if x > −2", "4 if x < −2, −4 if x > −2", "4x + 8 if x > −2", "4 for all x"], ["(4x + 8)/|x + 2| = 4(x + 2)/|x + 2|.", "That's −4 left of −2, 4 right of it, and undefined at −2."]);
+    CH("1.5", FR, "Rewrite f(x) = (6 − 2x)/|x − 3| as a piecewise function.", ["2 if x < 3, −2 if x > 3", "−2 if x < 3, 2 if x > 3", "2 for all x", "−2x if x > 3"], ["6 − 2x = −2(x − 3).", "For x < 3, |x − 3| = −(x − 3): −2(x − 3)/(−(x − 3)) = 2."]);
+    CH("1.3", FR, "Describe the transformation from f(x) to g(x) = 4 + f(−x).", ["Reflect across the y-axis, up 4", "Reflect across the x-axis, up 4", "Left 4", "Reflect across the y-axis, right 4"], ["f(−x) flips left-right; + 4 outside moves up."]);
+    CH("1.3", FR, "Describe the transformation from f(x) to g(x) = −f(x + 1) − 3.", ["Reflect across the x-axis, left 1, down 3", "Reflect across the y-axis, right 1, down 3", "Reflect across the x-axis, right 1, up 3", "Left 1, down 3"], ["Minus outside: x-axis flip. x + 1: left. − 3: down."]);
+    CH("1.4", FR, "f is continuous, with f(0) = −1, f(1) = 5, f(2) = 8, f(3) = 3. In which interval(s) must f(x) = 4?", ["(0, 1) and (2, 3)", "(0, 1) only", "(1, 2) only", "(2, 3) only"], ["f crosses 4 going from −1 to 5, and again going from 8 to 3."]);
+    CH("1.4", FR, "f is continuous, with f(0) = −1, f(1) = 5, f(2) = 8, f(3) = 3. In which interval must f(x) = 0?", ["(0, 1)", "(1, 2)", "(2, 3)", "None of them"], ["Only between 0 and 1 does f change sign."]);
+    CH("1.2", FR, "Which point is in the solution set of y ≥ −¼x + 5 and y < ⅔|x − 1| + 2?", ["(7, 4)", "(0, 5)", "(1, 2)", "(0, 0)"], ["(7, 4): 4 ≥ 3.25 ✓ and 4 < 6 ✓.", "(0, 5) fails the second (5 < 2.67 is false)."]);
   }
 });
 })();

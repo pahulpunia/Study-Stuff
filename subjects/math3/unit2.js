@@ -1,5 +1,5 @@
 /* Honors Math 3 · Unit 2: Absolute Value, Quadratics, Cubes & Composition
-   Sources: 2.1–2.4 Notes, Unit 2 Review, Unit 2 Around the World, U2 AP Calc Prep extension.
+   Sources: 2.1–2.4 Notes, Unit 2 Review, Unit 2 Around the World, U2 AP Calc Prep extension, Fall Final Review.
    Fixes to the class keys: 3x² + x − 10 factors as (3x − 5)(x + 2); 7x² − 8x + 4 = 0 has complex roots
    (the discriminant is −48); (f − h)(4) = 16 for f = x² + 3x − 10, h = √x; the Around the World interval
    is (−8, −5] ∪ [−3, 0). Solutions are checked by tools/verify.js (f.zero / f.orig). */
@@ -208,6 +208,23 @@ Study.addUnit("math3", {
     NUM("2.4", R, "Solve 4ˣ = ½x³ + 3x² − x + 2. Give the negative solution to the nearest thousandth.", "-6.409", ["Intersections near x = −6.409 and x = 2."], {dec:3, l:"x ≈"});
     NUM("2.4", AW, "Solve eˣ − 2x = x³ − 2x + 3. Give the negative solution to the nearest thousandth.", "-1.402", ["It simplifies to eˣ = x³ + 3: x ≈ −1.402 and 4.623."], {dec:3, l:"x ≈"});
     NUM("2.4", AW, "Solve 3^(x − 4) = −2x² + 2x + 12. Give the positive solution to the nearest thousandth.", "2.968", ["Intersections near x = −2.000 and x = 2.968."], {dec:3, l:"x ≈"});
+
+    /* ===== Fall Final Review ===== */
+    const FR = "Fall Final Review";
+    CH("2.1", FR, "Solve −½|x + 4| + 6 ≥ 10.", ["No solution", "All real numbers", "[−12, 4]", "(−∞, −12] ∪ [4, ∞)"], ["−½|x + 4| ≥ 4 → |x + 4| ≤ −8 (flip): impossible."]);
+    CH("2.1", FR, "Solve −2|x + 4| < −10.", ["(−∞, −9) ∪ (1, ∞)", "(−9, 1)", "No solution", "(−∞, −1) ∪ (9, ∞)"], ["|x + 4| > 5 (flip).", "x + 4 > 5 → x > 1. x + 4 < −5 → x < −9."]);
+    SET("2.1", FR, "Solve |2x + 5| + 7 = 16.", ["2", "-7"], "abs(2x+5)+7-16", ["|2x + 5| = 9 → 2x + 5 = ±9."]);
+    CH("2.1", FR, "Solve 3|x − 1| + 30 ≥ 3.", ["All real numbers", "No solution", "[−8, 10]", "x ≥ 1"], ["|x − 1| ≥ −9: always true."]);
+    SET("2.2", FR, "Solve 3x² − x − 3 = 0.", ["(1+sqrt(37))/6", "(1-sqrt(37))/6"], "3x^2-x-3", ["Not factorable: x = (1 ± √(1 + 36))/6."]);
+    SET("2.2", FR, "Solve x(3x − 1) = 4.", ["4/3", "-1"], "x(3x-1)-4", ["3x² − x − 4 = 0 → (3x − 4)(x + 1) = 0."]);
+    CH("2.2.2", FR, "Solve 2(x + 3)² + 9 = 5.", ["−3 ± i√2", "−3 ± √2", "3 ± i√2", "−3 ± 2i"], ["(x + 3)² = −2 → x + 3 = ±i√2."]);
+    SET("2.2", FR, "Solve ½(x − 5)² + 16 = 20.", ["5+2sqrt(2)", "5-2sqrt(2)"], "1/2(x-5)^2+16-20", ["(x − 5)² = 8 → x − 5 = ±2√2."]);
+    CH("2.2.2", FR, "Solve 2x² − 6x + 7 = 0.", ["(3 ± i√5)/2", "(3 ± √5)/2", "(6 ± i√5)/4", "(−3 ± i√5)/2"], ["x = (6 ± √(36 − 56))/4 = (6 ± 2i√5)/4."]);
+    SET("2.2.2", FR, "Find all real solutions of |x² + 2x − 35| = 36.", ["-1+6sqrt(2)", "-1-6sqrt(2)", "-1"], "abs(x^2+2x-35)-36", ["x² + 2x − 71 = 0 → x = (−2 ± √288)/2 = −1 ± 6√2.", "x² + 2x − 35 = −36 → (x + 1)² = 0 → x = −1."]);
+    X("2.3", FR, "f(x) = x² − 4x + 1 and g(x) = x − 2. Find f(x) − g(x).", "x^2-5x+3", ["x² − 4x + 1 − x + 2."], {l:"f(x) − g(x) =", combine:true});
+    X("2.1.2", FR, "f(x) = x² − 4x + 1 and g(x) = x − 2. Find (g ∘ f)(x).", "x^2-4x-1", ["(x² − 4x + 1) − 2."], {l:"(g ∘ f)(x) =", combine:true});
+    X("2.3", FR, "f(x) = 4x² + x and g(x) = x² − 2x − 3. Find f(x) + g(x).", "5x^2-x-3", ["4x² + x + x² − 2x − 3."], {l:"f(x) + g(x) =", combine:true});
+    X("2.1.2", FR, "f(x) = 2x² + 3x and g(x) = x + 1. Find f(g(x)) and multiply it out.", "2x^2+7x+5", ["2(x + 1)² + 3(x + 1) = 2x² + 4x + 2 + 3x + 3."], {l:"f(g(x)) =", combine:true});
   }
 });
 })();
