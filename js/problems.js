@@ -60,7 +60,7 @@ const mSecInfo = id => mSections().find(s => s.id === (id || mSec())) || mSectio
 function mItems(sec){
   if (sec === "*all") return PB().items;
   const [u, s] = sec.split(":");
-  if (s === "all") return PB().items.filter(q => q.unit === u);
+  if (s === "all") return PB().items.filter(q => q.unit === u || q.secs.some(x => x.startsWith(u + ":")));   // a unit like Final Prep can borrow other units' questions
   return PB().items.filter(q => q.secs.includes(sec));
 }
 const mqKey = id => PSUBJ.id + "|" + id;

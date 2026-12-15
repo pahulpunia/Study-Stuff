@@ -154,6 +154,10 @@ function verifyNotes(unit){
 let total = 0;
 for (const s of subjects){
   for (const unit of ctx.Study.problems[s.id].units){
+    if (unit.id === 'final' || /prep/i.test(unit.short || '')) {   // borrowed questions: every section must have some
+      unit.sections.forEach(sec => { const n = ctx.Study.problems[s.id].items.filter(q => q.secs.includes(unit.id + ':' + sec.id)).length;
+        if (!n) fail({src: unit.id}, 'empty section ' + sec.id); else console.log(`${s.id} / ${unit.id}:${sec.id}: ${n} borrowed questions`); });
+    }
     unit.items.forEach(verifyItem); total += unit.items.length;
     verifyNotes(unit);
     (unit.saq || []).forEach((q, i) => { const src = {src:`${unit.id} saq ${i}`};
@@ -167,7 +171,10 @@ for (const s of subjects){
       if (!(q.evidence || []).length) fail(src, 'missing evidence bank');
       (q.secs || []).forEach(x => { if (!unit.sections.some(y => y.id === x)) fail(src, 'unknown section ' + x); }); });
     if (unit.saq || unit.leq) console.log(`  ${unit.id}: ${(unit.saq || []).length} SAQs, ${(unit.leq || []).length} LEQ prompts`);
-    unit.items.forEach(q => q.secs.forEach(sc => { const sid = sc.split(':')[1]; if (sid !== 'rev' && !unit.sections.some(s => s.id === sid)) fail(q, 'unknown section ' + sc); }));
+    // a question may also be tagged into another unit's section (e.g. Final Prep), as long as that section exists
+    const units = ctx.Study.problems[s.id].units;
+    unit.items.forEach(q => q.secs.forEach(sc => { const [uid, sid] = sc.split(':'), home = units.find(x => x.id === uid);
+      if (sid !== 'rev' && !(home && home.sections.some(y => y.id === sid))) fail(q, 'unknown section ' + sc); }));
     Object.values(unit.graphs || {}).flat().forEach(g => verifyItem({kind:"asy", src:"notes graph: " + g.cap.slice(0, 30), math:g.f, F:g.F, fields:[], steps:[], text:""}));
     for (const [sec, f] of Object.entries(unit.drills)){ for (let i = 0; i < 300; i++){ const q = f(unit.kit); q.src = `${unit.id} drill ${sec}`; verifyItem(q); } }
     console.log(`${s.id} / ${unit.id}: ${unit.items.length} problems, ${Object.keys(unit.drills).length} drill types`);
@@ -233,6 +240,10 @@ function lintItem(q, subj){
 const lintSubj = {};
 for (const s of subjects){
   for (const unit of ctx.Study.problems[s.id].units){
+    if (unit.id === 'final' || /prep/i.test(unit.short || '')) {   // borrowed questions: every section must have some
+      unit.sections.forEach(sec => { const n = ctx.Study.problems[s.id].items.filter(q => q.secs.includes(unit.id + ':' + sec.id)).length;
+        if (!n) fail({src: unit.id}, 'empty section ' + sec.id); else console.log(`${s.id} / ${unit.id}:${sec.id}: ${n} borrowed questions`); });
+    }
     unit.items.forEach(q => lintItem(q, s.id));
     for (const [sec, f] of Object.entries(unit.drills)) for (let i = 0; i < 300; i++){ const q = f(unit.kit); q.src = `${unit.id} drill ${sec}`; lintItem(q, s.id); }
     Object.entries(unit.notes || {}).forEach(([sid, bl]) => bl.forEach(b => { const q = {src:`${unit.id} notes ${sid}`};
