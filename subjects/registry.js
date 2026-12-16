@@ -39,6 +39,12 @@ window.SUBJECTS = [
     defaultSection: "ph:ger"
   },
   {
+    id: "hm2", name: "Honors Math 2", short: "Math 2", group: "math", icon: "tri", type: "problems", tools: ["pad", "calc"],
+    files: ["subjects/hm2/unit1.js", "subjects/hm2/unit2.js", "subjects/hm2/unit3.js", "subjects/hm2/unit4.js", "subjects/hm2/unit5.js", "subjects/hm2/final.js"],
+    blurb: "Radicals like 3sqrt(2) or 3√2; decimals to the place asked",
+    defaultSection: "final:all"
+  },
+  {
     id: "math3", name: "Honors Math 3", short: "Math 3", group: "math", icon: "parabola", type: "problems", tools: ["pad", "calc"],
     files: ["subjects/math3/unit1.js", "subjects/math3/unit2.js", "subjects/math3/unit3.js", "subjects/math3/unit4.js", "subjects/math3/unit5.js", "subjects/math3/final.js"],          // add "subjects/math3/unit6.js" etc. here
     blurb: "Any equivalent form works, like (2x+1)/(x-2) or DNE",

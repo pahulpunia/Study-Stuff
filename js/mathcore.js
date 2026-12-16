@@ -364,6 +364,12 @@ const MC = (() => {
           if (field.form === "std" && /\*10\^/.test(s)) return {ok:false, equiv: close(numVal(s), numVal(sciNorm(a))), why:"write it as a regular number, without the power of 10"};
           // calculator answers: AP accepts 3 decimals, rounded or truncated
           if (field.dec) return {ok: Math.abs(numVal(s) - numVal(a)) < 0.00101};
+          // "nearest tenth" style answers: places = decimal places; rounded or truncated both pass
+          if (field.places !== undefined){
+            const v = numVal(s), w = numVal(a), tol = 1.01 * 10 ** -field.places;
+            if (Math.abs(v - w) < tol) return {ok:true};
+            return {ok:false};
+          }
           if (field.sf){
             const v = numVal(s), want = numVal(sciNorm(a)), n = sigFigs(s);
             if (close(v, want) && n === field.sf) return {ok:true};
@@ -427,7 +433,11 @@ const MC = (() => {
             // "factor completely": the answer has to be a product with at least field.factor non-constant factors
             const vs = field.v || ["x"], probe = [1.37, 2.71];
             const isConst = n => { try { const e = probe.map(t => evaluate(n, Object.fromEntries(vs.map(v => [v, t])))); return Math.abs(e[0] - e[1]) < 1e-9; } catch(e){ return false; } };
-            const factors = n => { while (n.k === "neg" || n.k === "par") n = n.a; return n.k === "mul" ? factors(n.a).concat(factors(n.b)) : [n]; };
+            // a power of a non-variable base, like (x - 3)^2, counts as that many factors; x^2 still counts once
+       const factors = n => { while (n.k === "neg" || n.k === "par") n = n.a;
+         if (n.k === "mul") return factors(n.a).concat(factors(n.b));
+         if (n.k === "pow" && n.b && n.b.k === "num" && Number.isInteger(n.b.v) && n.b.v > 1 && n.a.k !== "var") return Array(n.b.v).fill(n.a);
+         return [n]; };
             const fs = factors(parse(s)).filter(f => !isConst(f));
             if (fs.length < field.factor) return {ok:false, why:"it's equal, but it isn't factored completely yet", equiv:true};
           }

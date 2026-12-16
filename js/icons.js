@@ -7,6 +7,7 @@ const ICONS = {
   // subjects (each subject and group has its own, so they can be told apart on the leaderboard)
   book:     '<path d="M3 5.5c2.6-1.3 5.6-1.3 9 .6 3.4-1.9 6.4-1.9 9-.6V19c-2.6-1.2-5.6-1.2-9 .6-3.4-1.8-6.4-1.8-9-.6z"/><path d="M12 6.1v13.5"/>',
   quill:    '<path d="M20 3.5c-7 .8-12.2 5.6-14 13.3L5 20.5l3.6-1.2C16 17.4 19.6 11 20 3.5z"/><path d="M6.8 17.2 13 11"/>',
+  tri:      '<path d="M4 19.5h16L4 5z"/><path d="M4 15.5h4v4"/><path d="M15 19.5a5 5 0 0 0-1.9-3.9"/>',
   parabola: '<path d="M4 3.5V20h16.5"/><path d="M7.5 4.5c1.5 6.8 3.3 10 5.5 10s4-3.2 5.5-10"/>',
   integral: '<path d="M17.2 4.4c-1-1.1-3.3-1.1-4 1.6l-2.4 12c-.7 2.7-3 2.7-4 1.6"/>',
   flask:    '<path d="M9.5 3.5h5M10.5 3.5V9L5.2 18.2A1.9 1.9 0 0 0 6.8 21h10.4a1.9 1.9 0 0 0 1.6-2.8L13.5 9V3.5"/><path d="M7.6 14.5h8.8"/>',
