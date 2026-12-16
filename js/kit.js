@@ -41,6 +41,10 @@ const F = {
   choice:  (l, opts, a, shuffle) => ({l, t:"choice", opts, a, shuffle: !!shuffle}),   // shuffle: show options in random order
   formula: (l, a) => ({l, t:"formula", a, ph:"e.g. Al2O3"}),
   charge:  (l, a) => ({l, t:"charge", a:+a, ph:"e.g. 2+ or 3-"}),
+  // chemistry numbers: scientific notation typed as 2.5x10^3 or 2.5e3; sf = required significant figures;
+  // form "sci" = must be written in scientific notation, "std" = must be a regular number
+  sci:     (l, a, sf, form) => Object.assign({l, t:"num", a:String(a), sci:true, ph:"e.g. 2.5x10^3"}, sf ? {sf} : {}, form ? {form} : {}),
+  econfig: (l, a) => ({l, t:"econfig", a, ph:"e.g. [Ne] 3s2 3p4"}),
   // underline: "The bell rang __when class ended__." → the words, and the answer as "first-last" positions
   under:   (l, marked) => {
     const words = [], on = [];

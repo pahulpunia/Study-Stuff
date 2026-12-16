@@ -203,6 +203,35 @@ const MC = (() => {
   }
   const close = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
 
+  // ---- chemistry numbers ----
+  // scientific notation the way people type it: 2.2x10^4, 2.2 × 10^-4, 6.02e23, 22,000
+  const sciNorm = s => String(s).trim()
+    .replace(/(\d)\s*[xX×·*]\s*10\s*\^\s*\(?\s*([+\-−]?\d+)\s*\)?/g, (m, d, e) => `${d}*10^(${e.replace("−", "-")})`)
+    .replace(/(\d)\s*[eE]\s*([+\-]?\d+)(?![\d.])/g, "$1*10^($2)")
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
+  // significant figures in a typed number ("700" has 1, "700." has 3, "7.00*10^2" has 3)
+  function sigFigs(raw){
+    let m = sciNorm(raw).split("*10^")[0].replace(/^[+\-−]/, "").replace(/[()\s]/g, "");
+    if (!/^\d*\.?\d*$/.test(m) || !/\d/.test(m)) return null;
+    if (m.includes(".")) return m.replace(".", "").replace(/^0+/, "").length || 1;
+    const t = m.replace(/^0+/, ""); return t.replace(/0+$/, "").length || 1;
+  }
+  // electron configurations: "[Ne] 3s2 3p4", "1s^2 2s^2…", superscripts, any order; a noble-gas core is expanded
+  const CORE = {He:"1s2", Ne:"[He]2s2 2p6", Ar:"[Ne]3s2 3p6", Kr:"[Ar]4s2 3d10 4p6", Xe:"[Kr]5s2 4d10 5p6", Rn:"[Xe]6s2 4f14 5d10 6p6"};
+  const SUP = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"};
+  function parseConfig(raw){
+    let s = String(raw).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => SUP[c]).replace(/\^/g, "").replace(/\s+/g, " ");
+    const out = {};
+    for (let guard = 0; /\[(\w+)\]/.test(s) && guard < 6; guard++){
+      s = s.replace(/\[(\w+)\]/, (m, g) => { const k = g.charAt(0).toUpperCase() + g.slice(1).toLowerCase(); if (!CORE[k]) throw new Error("unknown core " + g); return " " + CORE[k] + " "; });
+    }
+    const rest = s.replace(/(\d)\s*([spdf])\s*(\d{1,2})/gi, (m, n, l, c) => { const k = n + l.toLowerCase(); out[k] = (out[k] || 0) + +c; return " "; });
+    if (rest.trim()) throw new Error("write it like [Ne] 3s2 3p4");
+    if (!Object.keys(out).length) throw new Error("write it like [Ne] 3s2 3p4");
+    return out;
+  }
+  const configHTML = raw => esc(String(raw)).replace(/(\d)([spdf])\^?(\d{1,2})/g, "$1$2<sup>$3</sup>");
+
   function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
   // ---- "is it simplified?" helpers ----
@@ -326,9 +355,26 @@ const MC = (() => {
           if (a === "none") return {ok: sp === "none"};
           if (sp) return {ok:false};
           let s = raw.replace(/^[a-z]\s*=/i, "").replace(/^f\(\s*0\s*\)\s*=/i, "");
+          if (field.sci || field.sf) s = sciNorm(s);
+          if (field.form === "sci"){
+            if (!/\*10\^/.test(s)) return {ok:false, equiv: close(numVal(s), numVal(sciNorm(a))), why:"write it in scientific notation, like 4.5x10^3"};
+            const m = Math.abs(numVal(s.split("*10^")[0]));
+            if (m < 1 || m >= 10) return {ok:false, equiv:true, why:"in scientific notation the first number has to be at least 1 and less than 10"};
+          }
+          if (field.form === "std" && /\*10\^/.test(s)) return {ok:false, equiv: close(numVal(s), numVal(sciNorm(a))), why:"write it as a regular number, without the power of 10"};
           // calculator answers: AP accepts 3 decimals, rounded or truncated
           if (field.dec) return {ok: Math.abs(numVal(s) - numVal(a)) < 0.00101};
-          return {ok: close(numVal(s), numVal(a))};
+          if (field.sf){
+            const v = numVal(s), want = numVal(sciNorm(a)), n = sigFigs(s);
+            if (close(v, want) && n === field.sf) return {ok:true};
+            const p = x => Number(x.toPrecision(field.sf));
+            if (close(p(v), want) || close(v, want)){
+              if (n < field.sf && /0$/.test(s.split("*10^")[0]) && !s.includes(".")) return {ok:false, equiv:true, why:`right value, but the trailing zeros don't count without a decimal point. Write it in scientific notation so it shows ${field.sf} significant figures`};
+              return {ok:false, equiv:true, why:`right value, but it should have ${field.sf} significant figure${field.sf > 1 ? "s" : ""} (yours has ${n})`};
+            }
+            return {ok:false};
+          }
+          return {ok: close(numVal(s), numVal(field.sci ? sciNorm(a) : a))};
         }
         case "pf": {
           // partial fractions: must equal the original AND be written as separate simple fractions
@@ -448,6 +494,14 @@ const MC = (() => {
           if (want.some(w => letters(normFormula(w)) === letters(got))) return {ok:false, why:"right elements, but the subscripts are off (did you reduce, and is it metal first?)"};
           return {ok:false};
         }
+        case "econfig": {
+          const want = parseConfig(field.a), got = parseConfig(raw);
+          const keys = new Set([...Object.keys(want), ...Object.keys(got)]);
+          if ([...keys].every(k => want[k] === got[k])) return {ok:true};
+          const total = o => Object.values(o).reduce((t, x) => t + x, 0);
+          if (total(want) !== total(got)) return {ok:false, why:`that's ${total(got)} electrons; it should be ${total(want)}`};
+          return {ok:false, why:"right number of electrons, but they're in the wrong sublevels"};
+        }
         case "charge": {
           const c = parseCharge(raw);
           if (c === null) return {ok:false, why:"write a charge with its sign, like 2+ or 3−"};
@@ -473,7 +527,8 @@ const MC = (() => {
     const sp = SPECIAL(raw);
     try {
       switch (field.t){
-        case "num": if (!sp) numVal(stripLHS(raw).replace(/^f\(\s*0\s*\)\s*=/i, "")); break;
+        case "num": if (!sp) numVal((field.sci || field.sf ? sciNorm : String)(stripLHS(raw).replace(/^f\(\s*0\s*\)\s*=/i, ""))); break;
+        case "econfig": parseConfig(raw); break;
         case "expr": case "rat": case "pf": if (!sp){ const n = parse(stripLHS(raw)); if (hasBox(n)) throw new Error("empty box"); } break;
         case "anti": if (!sp){ const n = parse(stripLHS(raw)); if (hasBox(n)) throw new Error("empty box"); } break;
         case "set": if (!sp) raw.replace(/[a-z]\s*(≠|!=|=|<>)/gi, ",").replace(/\band\b|\bor\b|;|&/gi, ",").split(",").map(x => x.trim()).filter(Boolean).forEach(numVal); break;
@@ -504,7 +559,9 @@ const MC = (() => {
   function answerHTML(f){
     const show = a => a === "DNE" ? "DNE" : a === "inf" ? "∞" : a === "-inf" ? "−∞" : a === "none" ? "none" : render(a);
     switch (f.t){
-      case "num": case "expr": case "rat": case "pf": return show(String(f.a));
+      case "num": return f.sci || f.sf ? show(sciNorm(String(f.a)).replace(/\*10\^\((-?\d+)\)/, "*10^$1")) : show(String(f.a));
+      case "expr": case "rat": case "pf": return show(String(f.a));
+      case "econfig": return configHTML(f.a);
       case "anti": return render(f.a) + ' <span class="mo">+</span> <i class="mv">C</i>';
       case "set": return f.a.length ? f.a.map(render).join(", ") : "none";
       case "pts": return f.a.length ? f.a.map(([x,y]) => `(${render(x)}, ${render(y)})`).join(", ") : "none";
@@ -522,7 +579,9 @@ const MC = (() => {
     if (sp) return sp === "inf" ? "∞" : sp === "-inf" ? "−∞" : sp;
     if (f.t === "text" || f.t === "choice" || f.t === "charge" || f.t === "under") return "";
     if (f.t === "formula") return formulaHTML(raw);
+    if (f.t === "econfig") return configHTML(raw);
     try {
+      if (f.t === "num" && (f.sci || f.sf)) return R(parse(sciNorm(raw)));
       if (f.t === "set") return raw.replace(/[a-z]\s*(≠|!=|=)/gi, ",").split(/,|\band\b/).map(x => x.trim()).filter(Boolean).map(x => R(parse(x))).join(", ");
       if (f.t === "pts") return esc(raw);
       const s = raw.replace(/^(y|f\s*\(\s*[a-z]\s*\)|[a-z]\s*\(\s*[a-z]\s*\))\s*=/i, "").replace(/^[a-z]\s*=/i, "");
@@ -530,6 +589,6 @@ const MC = (() => {
     } catch(e){ return `<span class="perr">can't read that yet</span>`; }
   }
 
-  return {parse, evaluate, render, renderLim, renderText, check, answerHTML, preview, sameExpr, numVal, vars, formulaHTML, readable, autofix, underHTML};
+  return {parse, evaluate, render, renderLim, renderText, check, answerHTML, preview, sameExpr, numVal, vars, formulaHTML, readable, autofix, underHTML, sigFigs, sciNorm, parseConfig};
 })();
 if (typeof module !== "undefined") module.exports = MC;   // lets tools/verify.js use it in Node

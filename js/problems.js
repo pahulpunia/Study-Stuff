@@ -526,6 +526,8 @@ function mShow(){
     // only show the pretty preview when it adds something (fractions, powers, roots)
     inp.addEventListener("input", () => {
       if (f.t === "formula") pv.innerHTML = /\d/.test(inp.value) ? MC.preview(f, inp.value) : "";
+      else if (f.t === "econfig") pv.innerHTML = /\d[spdf]\^?\d/i.test(inp.value) ? MC.preview(f, inp.value) : "";
+      else if (f.t === "num" && (f.sci || f.sf)) pv.innerHTML = /10\s*\^|\de/i.test(inp.value) ? MC.preview(f, inp.value) : "";
       else if (f.t !== "text") pv.innerHTML = /[\/^]|sqrt|cbrt|pi|\*/i.test(inp.value) ? MC.preview(f, inp.value) : "";
     });
     inp.addEventListener("input", mReady);

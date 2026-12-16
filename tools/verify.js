@@ -254,7 +254,7 @@ for (const s of subjects){
     const optUse = {}; mc.forEach(q => { const k = q.fields[0].opts.slice().sort().join('|'); optUse[k] = (optUse[k] || 0) + 1; });
     // skip shared category lists (shapes, bond types…): their lengths are fixed and not a giveaway
     mc.filter(q => optUse[q.fields[0].opts.slice().sort().join('|')] < 3).forEach(q => { const f = q.fields[0], len = f.opts.map(o => o.length), mine = len[f.opts.indexOf(f.a)], others = len.filter((_, i) => f.opts[i] !== f.a), top = Math.max(...others);
-      L.n++; if (mine > top) L.longest++; if (mine > top * 1.12 && mine - top >= 8) L.much++; });
+      L.n++; if (mine > top) L.longest++; if (mine > top * 1.12 && mine - top >= 8){ L.much++; if (process.env.LONG === s.id) console.log(`  longest: ${q.src} | ${q.text.slice(0, 60)} | ${f.a}`); } });
     // AP-style source sets come in threes
     const bySrc = {}; unit.items.filter(q => q.stim || q.img || q.svg).forEach(q => { const k = q.stim || (q.img && q.img.file) || q.svg; bySrc[k] = (bySrc[k] || 0) + 1; });
     if (!s.singlePassage && !s.passageSets) Object.entries(bySrc).forEach(([k, n]) => { if (n !== 3) warn({src:unit.id}, `source has ${n} questions (AP sets use 3): "${String(k).slice(0, 40)}"`); });
