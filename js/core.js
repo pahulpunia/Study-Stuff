@@ -157,7 +157,9 @@ const Study = {
     bucket.items.push(...unit.items);
   },
   // more questions or notes for a unit that's already loaded (see extendUnit in kit.js)
-  extendUnit(subjId, unitId, ext){ extendUnit(this, subjId, unitId, ext); }
+  extendUnit(subjId, unitId, ext){ extendUnit(this, subjId, unitId, ext); },
+  // Must Know: pin the one question that represents a topic (section), by the start of its text
+  mustKnow(subjId, pins){ this.mustPins = this.mustPins || {}; this.mustPins[subjId] = Object.assign(this.mustPins[subjId] || {}, pins); }
 };
 
 function loadScript(src){

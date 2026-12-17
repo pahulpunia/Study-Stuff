@@ -23,6 +23,7 @@ function drillMake(sec){
 
 /* ========== HONORS MATH 3 UI ========== */
 const MMODES = {
+  must:    {name:"Must Know", desc:"One key question per topic", icon:"star", must:true},
   practice:{name:"Practice", desc:"Questions from your notes, shuffled", icon:"sheet"},
   mastery: {name:"Mastery", desc:"Misses come back until they stick", icon:"loop"},
   drill:   {name:"Endless Drill", desc:"New random problems, forever", icon:"infinity", gen:true},
@@ -62,6 +63,25 @@ function mItems(sec){
   const [u, s] = sec.split(":");
   if (s === "all") return PB().items.filter(q => q.unit === u || q.secs.some(x => x.startsWith(u + ":")));   // a unit like Final Prep can borrow other units' questions
   return PB().items.filter(q => q.secs.includes(sec));
+}
+/* Must Know: one key question per topic (section), in unit order. A pinned question wins
+   (Study.mustKnow); otherwise review/final-review questions first, then typed answers over multiple choice,
+   then the middle of the section so it isn't always the first warm-up. */
+function mustScore(q){
+  const src = q.src || ""; let s = 0;
+  if (/final review/i.test(src)) s += 3; else if (/review|around the world|test|quiz/i.test(src)) s += 2;
+  if (q.kind !== "choice") s += 1;
+  return s;
+}
+function mustList(sec){
+  const pins = (Study.mustPins || {})[PSUBJ.id] || {}, all = PB().items.filter(q => !q.gen);
+  const order = PB().units.flatMap(u => u.sections.map(x => u.id + ":" + x.id));
+  const pool = mItems(sec).filter(q => !q.gen), homes = [...new Set(pool.map(q => q.secs[0]))].sort((x, y) => order.indexOf(x) - order.indexOf(y));
+  return homes.map(h => {
+    if (pins[h]){ const p = all.find(q => q.secs[0] === h && q.text.startsWith(pins[h])); if (p) return p; }
+    const c = pool.filter(q => q.secs[0] === h), top = Math.max(...c.map(mustScore)), best = c.filter(q => mustScore(q) === top);
+    return best[Math.floor(best.length / 2)];
+  });
 }
 const mqKey = id => PSUBJ.id + "|" + id;
 const mAcc = id => { const r = ST.mq[mqKey(id)]; return r && r.t ? r.c / r.t : null; };
@@ -182,8 +202,10 @@ function renderMathHome(subj){
     if (m.write && !Write.has(m.write, mSec())) return;
     if (m.club && toughList(mSec()).length < 4) return;
     if (m.timed && !PSUBJ.timed) return;
+    const mustN = m.must ? mustList(mSec()).length : 0;
+    if (m.must && mustN < 3) return;
     const b = el("button", "mode");
-    const desc = m.timed ? (p => `${p.queue.length} questions · ${Math.round(p.secs / 60)} min, real test pace`)(mTimedPlan(true)) : k === "practice" && Study.subject().practiceDesc || m.desc;
+    const desc = m.timed ? (p => `${p.queue.length} questions · ${Math.round(p.secs / 60)} min, real test pace`)(mTimedPlan(true)) : m.must ? `${mustN} questions, one per topic` : k === "practice" && Study.subject().practiceDesc || m.desc;
     modeTile(b, m.icon, m.name, desc, m.write ? null : ST.mbest[mBestKey(k)]);
     b.onclick = () => m.write ? Write.start(m.write) : mStart(k);
     box.appendChild(b);
@@ -293,7 +315,8 @@ function mStart(mode, override){
   let list = override || mItems(mSec());
   if (mode === "tough") list = toughList(mSec());
   if (mode === "weak") list = list.slice().sort((a, b) => ((mAcc(a.id) ?? 0.5) - (mAcc(b.id) ?? 0.5)) || Math.random() - 0.5).slice(0, 8);
-  let queue = mode === "drill" ? [drillMake(mSec())] : shuffle(list);
+  if (mode === "must" && !override) list = mustList(mSec());
+  let queue = mode === "drill" ? [drillMake(mSec())] : mode === "must" && !override ? list.slice() : shuffle(list);
   if (mode === "practice" && !override && ST.settings.count) queue = queue.slice(0, ST.settings.count);
   const plan = mode === "timed" && !override ? mTimedPlan() : null;
   if (plan) queue = plan.queue;
@@ -938,7 +961,7 @@ function renderMStats(subj){
   $("resetStats").dataset.armed = ""; setLabel($("resetStats"), "eraser", `Reset ${subj.name} stats`);
   const bl = $("bestList"); bl.innerHTML = "";
   $("statsTitle").textContent = mSecInfo().name + ": best scores";
-  Object.entries(MMODES).filter(([, m]) => !m.write && !(m.gen && !drillHas(mSec())) && !(m.club && toughList(mSec()).length < 4)).forEach(([k, m]) => {
+  Object.entries(MMODES).filter(([, m]) => !m.write && !(m.gen && !drillHas(mSec())) && !(m.club && toughList(mSec()).length < 4) && !(m.must && mustList(mSec()).length < 3)).forEach(([k, m]) => {
     const row = el("div"); row.style.cssText = "display:flex;justify-content:space-between;padding:4px 0";
     const nm = el("span", "srow"); nm.innerHTML = ic(m.icon, "ic-s") + escHTML(m.name); row.appendChild(nm); row.appendChild(el("b", null, ST.mbest[mBestKey(k)] ? ST.mbest[mBestKey(k)] + " pts" : "–"));
     bl.appendChild(row);

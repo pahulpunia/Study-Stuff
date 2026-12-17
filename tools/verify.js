@@ -12,7 +12,8 @@ ctx.Study = {problems: {}, addUnit(subj, unit){
   unit.items = []; unit.drills = unit.drills || {};
   const kit = ctx.makeKit(subj, unit); if (unit.problems) unit.problems(kit);
   b.units.push(unit); b.items.push(...unit.items);
-}, extendUnit(subj, id, ext){ ctx.extendUnit(this, subj, id, ext); }};
+}, extendUnit(subj, id, ext){ ctx.extendUnit(this, subj, id, ext); },
+  mustKnow(subj, pins){ this.mustPins = this.mustPins || {}; this.mustPins[subj] = Object.assign(this.mustPins[subj] || {}, pins); }};
 vm.createContext(ctx);
 const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, {filename: f});
 run("js/kit.js");
@@ -20,6 +21,11 @@ run("subjects/registry.js");
 const subjects = ctx.window.SUBJECTS.filter(s => s.type === "problems");
 subjects.forEach(s => s.files.forEach(run));
 
+// every Must Know pin has to match exactly one question in its section
+Object.entries(ctx.Study.mustPins || {}).forEach(([sid, pins]) => Object.entries(pins).forEach(([h, t]) => {
+  const n = (ctx.Study.problems[sid] || {items: []}).items.filter(q => q.secs[0] === h && q.text.startsWith(t)).length;
+  if (n !== 1) { console.log(`✗ Must Know pin ${sid} ${h} "${t}" matches ${n} questions`); process.exitCode = 1; }
+}));
 const P = MC.parse, E = MC.evaluate, NV = MC.numVal;
 let bad = 0; const fail = (q, m) => { bad++; console.log('✗', q.src, (q.eq && q.eq.join(' = ')) || q.math || q.target || '', '→', m); };
 const f1 = (ast, v='x') => x => { try { return E(ast, {[v]: x}); } catch(e){ return NaN; } };

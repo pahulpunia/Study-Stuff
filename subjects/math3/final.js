@@ -60,3 +60,11 @@ b.items.forEach(q => { if (FINAL.test(q.src || "")) tag(q, "fr"); });
   });
 });
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("math3", {
+  "u1:1.1": "A = {3, 4, 5, 7}",
+  "u2:2.3": "Factor completely: {{24x^3-375",
+  "u3:3.5": "Divide {{2x^3-3x^2-98x-48",
+  "u3:3.7": "Find all roots of q(x)"
+});
