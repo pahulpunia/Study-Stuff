@@ -17,7 +17,7 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ct
 run("js/kit.js"); run("subjects/registry.js");
 const S = ctx.window.SUBJECTS.find(s => s.id === subj); S.files.forEach(run);
 const B = ctx.Study.problems[subj], pins = (ctx.Study.mustPins || {})[subj] || {};
-const score = q => { const src = q.src || ""; let s = 0; if (/final review/i.test(src)) s += 3; else if (/review|around the world|test|quiz/i.test(src)) s += 2; if (q.kind !== "choice") s += 1; return s; };
+const score = q => { const src = q.src || ""; let s = 0; if (/final review/i.test(src)) s += 3; else if (/review|around the world|test|quiz/i.test(src)) s += 2; if (q.kind !== "choice") s += 1; if (/^(same|use that|using|that|this|then|now|also)\b/i.test(q.text)) s -= 5; return s; };
 let bad = 0;
 B.units.forEach(u => u.sections.forEach(sec => {
   const h = u.id + ":" + sec.id, c = B.items.filter(q => q.secs[0] === h);

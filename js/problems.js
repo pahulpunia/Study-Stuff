@@ -71,6 +71,7 @@ function mustScore(q){
   const src = q.src || ""; let s = 0;
   if (/final review/i.test(src)) s += 3; else if (/review|around the world|test|quiz/i.test(src)) s += 2;
   if (q.kind !== "choice") s += 1;
+  if (/^(same|use that|using|that|this|then|now|also)\b/i.test(q.text)) s -= 5;   // leans on the question before it
   return s;
 }
 function mustList(sec){

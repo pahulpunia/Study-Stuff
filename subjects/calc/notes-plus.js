@@ -153,3 +153,9 @@ plus("c10", {
     "!M is a maximum of the next derivative on the interval, not that derivative at the center. The problem usually gives you a bound to use."]
 });
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("calc", {
+  "c10:1": "aₙ = (3n + 1)/(2n − 1)",
+  "c10:9": "Write the first three nonzero terms of the Maclaurin series for sin(2x)"
+});

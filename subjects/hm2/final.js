@@ -35,3 +35,12 @@ b.items.forEach(q => { if (REVIEW.test(q.src || "")) tag(q, "fr"); });
   });
 });
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("hm2", {
+  "u1:1.1": "Simplify (5f⁵g²)²",
+  "u1:1.2": "Simplify √(18a³b²)",
+  "u1:1.4": "Rationalize 5/(1 + √2)",
+  "u1:1.5": "Solve 9^(x+1)",
+  "u3:3.2": "An isosceles triangle has base angles (3x + 10)"
+});

@@ -138,3 +138,6 @@ Study.extendUnit("calcab", "u4", {problems(k){
   L(C, "4.4", S("L'Hôpital"), "lim x→1 of ln x/(x² − 1)", "1/2", ["0/0 → (1/x)/(2x) → 1/2."]);
 }});
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("calcab", {"u2:2.4": "s(t) = t³ − 6t² + 9t. At what times"});
