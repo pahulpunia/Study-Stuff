@@ -87,3 +87,6 @@ Study.extendUnit("apcsp", "py", {problems(k){
   kind("e1", "a yellow circle if the score is high", "if score >= 90:\n    Circle(200, 200, 40, fill='yellow')\nelse\n    Circle(200, 200, 40, fill='gray')", "Syntax error", ["else needs a colon: else:"]);
 }});
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("apcsp", {"u2:2.4": "Two computers are connected through a single path"});

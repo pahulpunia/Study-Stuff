@@ -40,3 +40,9 @@ Study.extendUnit("hchem", "u4", {problems(k){
   mc("4.1", WU, "\"Nonmetals only\", \"electrons shared\" and \"never conducts electricity\" describe which kind of compound?", ["Covalent", "Ionic", "Metallic", "Alloy"], ["Shared electrons, no ions to carry charge."]);
 }});
 })();
+
+/* Must Know picks where the automatic choice isn't the clearest example of the topic */
+Study.mustKnow("hchem", {
+  "u4:4.1": "Which is a good conductor of electricity when dissolved",
+  "u4:4.3": "Rank by ionic bond strength"
+});
