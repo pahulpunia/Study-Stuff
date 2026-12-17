@@ -75,6 +75,7 @@ function mustScore(q){
   return s;
 }
 function mustList(sec){
+  if (sec !== "*all" && !sec.endsWith(":all")) sec = sec.split(":")[0] + ":all";   // one section picked → its whole unit
   const pins = (Study.mustPins || {})[PSUBJ.id] || {}, all = PB().items.filter(q => !q.gen);
   const order = PB().units.flatMap(u => u.sections.map(x => u.id + ":" + x.id));
   const pool = mItems(sec).filter(q => !q.gen), homes = [...new Set(pool.map(q => q.secs[0]))].sort((x, y) => order.indexOf(x) - order.indexOf(y));
